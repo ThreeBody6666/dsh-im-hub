@@ -111,6 +111,7 @@ Full configuration reference:
 | `agent.maxMessageLength` | `4000` | Max chars per outbound IM message (longer replies split). |
 | `agent.idleTimeoutMs` | `1800000` | Idle time before a chat's agent is disposed (0 = never). |
 | `agent.instructionPrefix` | `''` | Prefix prepended to every user message. |
+| `agent.preset` | `''` | Agent preset id to mount for IM sessions ('' = deployment default). |
 | `http.host` / `http.port` | `0.0.0.0` / `8080` | Bind address for webhook-mode HTTP servers (feishu webhook / wecom callback). |
 
 ### Feishu / Lark prerequisites

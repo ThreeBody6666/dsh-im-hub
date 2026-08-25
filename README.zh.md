@@ -104,6 +104,7 @@ dsh --profile im
 | `agent.maxMessageLength` | `4000` | 单条外发消息最大字符数(超出自动拆分)。 |
 | `agent.idleTimeoutMs` | `1800000` | 聊天空闲多久后释放 agent(0 = 永不)。 |
 | `agent.instructionPrefix` | `''` | 附加到每条用户消息前的前缀。 |
+| `agent.preset` | `''` | IM 会话挂载的 agent preset id('' = 部署默认)。 |
 | `http.host` / `http.port` | `0.0.0.0` / `8080` | webhook 模式 HTTP 服务绑定地址(飞书 webhook / 企微回调)。 |
 
 ### 飞书 / Lark 前置条件
