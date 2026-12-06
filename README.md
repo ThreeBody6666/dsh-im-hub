@@ -18,6 +18,17 @@ A multi-platform IM gateway plugin for [DeepSeek Harness](https://github.com/dee
 - Whitelist enforcement (`allowedUserIds`) on every adapter; empty means everyone — set it in production.
 - Slack-style commands: `/help`, `/reset`, `/status`, `/model`.
 
+## Compatibility
+
+| dsh line | dsh-im-hub | notes |
+| --- | --- | --- |
+| `>= 0.2.0-rc.1 < 0.3.0` | `0.3.x` | this release — config through the plugin's profile entry / settings form, no browser half |
+| `0.1.x` | `0.2.x` | old `dsh-settings` namespace + custom settings card; **not compatible with dsh 0.2** — it crashes at import because `settingsNamespace` was removed upstream |
+
+Upgrading from 0.2.x: replace the package, then move any value you kept in the
+old `im-hub` settings namespace into the plugin's `config` (same field names,
+nested under `adapters.*` / `agent` / `http`).
+
 ## Install
 
 ```bash
@@ -36,32 +47,18 @@ dsh --profile im
 
 ## Configure
 
-### Option A — Web GUI settings card (v0.2.0+)
+### Option A — dsh settings form (dsh >= 0.2)
 
-When the plugin runs inside the **Web GUI** (`dsh web` profile), a visual
-configuration card appears at **Settings → Plugins → Configurable plugins →
-IM Gateway (dsh-im-hub)**. It edits the same configuration live — no
-`cordis.patch.yml` hand-editing, no restart needed (the bridge hot-reloads on
-save). Credential fields are stored server-side and shown as write-only
-"configured / not set" badges.
+Every configuration leaf is declared `.volatile()`, so dsh-settings exposes this
+plugin as an editable form identified by its profile entry id (`dsh-im-hub`).
+Secret fields keep their `role('secret')` redaction: the form reports a
+configured / not-set state and never echoes a stored value. Writes persist
+through the active profile's Cordis patch, and the bridge picks up new values
+within a couple of seconds — no profile restart.
 
-### Guided configuration
-
-Every control states its purpose and every empty input includes a safe example.
-Credential values remain write-only: the screenshots below use placeholders,
-not real tokens or secrets.
-
-**Telegram: Bot Token and access whitelist**
-
-![Telegram settings with labels, guidance, and examples](docs/images/settings-guidance-telegram.png)
-
-**Feishu: App ID, App Secret, and Open ID whitelist**
-
-![Feishu settings with labels, guidance, and examples](docs/images/settings-guidance-feishu.png)
-
-**WeCom: enterprise ID, application credentials, and callback Token**
-
-![WeCom settings with labels, guidance, and examples](docs/images/settings-guidance-wecom.png)
+This replaces the hand-written settings card shipped in 0.2.x: both the
+`dsh-settings` namespace registry and the `@deepseek-ai/dsh-client-runtime`
+browser runtime it was built on no longer exist upstream.
 
 ### Option B — YAML (`cordis.patch.yml`)
 
