@@ -18,6 +18,15 @@
 - 所有适配器强制白名单(`allowedUserIds`);留空 = 允许所有人(生产环境请务必配置)。
 - 聊天内命令:`/help`、`/reset`、`/status`、`/model`。
 
+## 兼容性
+
+| dsh 版本线 | dsh-im-hub | 说明 |
+| --- | --- | --- |
+| `>= 0.2.0-rc.1 < 0.3.0` | `0.3.x` | 本版本:通过插件的 profile 条目 / 设置表单配置,不再带浏览器半边 |
+| `0.1.x` | `0.2.x` | 旧的 `dsh-settings` namespace + 自绘设置卡片;**不兼容 dsh 0.2**——上游删掉了 `settingsNamespace`,导入阶段就会崩 |
+
+从 0.2.x 升级:替换包之后,把原先存在 `im-hub` settings namespace 里的值搬进插件的 `config`(字段名不变,按 `adapters.*` / `agent` / `http` 嵌套)。
+
 ## 安装
 
 ```bash
@@ -36,25 +45,11 @@ dsh --profile im
 
 ## 配置
 
-### 方式 A — Web GUI 可视化设置卡片(v0.2.0+)
+### 方式 A — dsh 设置表单(dsh >= 0.2)
 
-当插件运行在 **Web GUI**(`dsh web` profile)中时,设置页会出现可视化配置卡片,位置:**设置 → 插件 → 可配置插件 → IM 网关(dsh-im-hub)**。卡片直接编辑同一份配置,保存即热生效(无需改 `cordis.patch.yml`、无需重启)。凭据字段仅存服务端,界面上显示"已配置 / 未设置"徽标,不可回显。
+所有配置叶子字段都声明了 `.volatile()`,因此 dsh-settings 会按插件的 profile 条目 id(`dsh-im-hub`)生成可编辑表单。凭据字段保留 `role('secret')` 脱敏:表单只显示"已配置 / 未设置"状态,不会回显已存的值。写入通过当前 profile 的 Cordis patch 持久化,桥接在几秒内读取到新值——无需重启 profile。
 
-### 可视化填写指引
-
-每个控件都说明用途，每个空输入框都提供可照填的示例。凭据仍为只写字段：下面的截图仅展示占位示例，不包含真实 Token 或 Secret。
-
-**Telegram：Bot Token 与访问白名单**
-
-![Telegram 配置界面，包含字段名、用途说明和填写示例](docs/images/settings-guidance-telegram.png)
-
-**飞书：App ID、App Secret 与 Open ID 白名单**
-
-![飞书配置界面，包含字段名、用途说明和填写示例](docs/images/settings-guidance-feishu.png)
-
-**企业微信：企业 ID、应用凭据与回调 Token**
-
-![企业微信配置界面，包含字段名、用途说明和填写示例](docs/images/settings-guidance-wecom.png)
+这取代了 0.2.x 里自绘的设置卡片:它依赖的 `dsh-settings` namespace 注册与 `@deepseek-ai/dsh-client-runtime` 浏览器运行时在上游都已不存在。
 
 ### 方式 B — YAML(`cordis.patch.yml`)
 
